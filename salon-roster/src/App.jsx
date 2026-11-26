@@ -6,7 +6,6 @@ import {
   Minus,
   LogOut,
   Store,
-  CheckCircle2,
   Clock,
   UserCheck,
   X,
@@ -28,12 +27,16 @@ import {
   Copy,
   Tv,
   Power,
-  CheckCircle,
   XCircle,
   Phone,
   Lock,
-  User
+  User,
+  ShieldCheck,
+  FileText
 } from 'lucide-react';
+
+const POLICY_VERSION = 'v1.0-2026-11';
+const SUPPORT_CONTACT = 'support@salonroster.in';
 
 const TRANSLATIONS = {
   en: {
@@ -62,13 +65,8 @@ const TRANSLATIONS = {
     goLive: 'Go Live Now',
     deskQr: 'Desk QR & Display',
     tvView: 'TV Waiting Room View',
-    shopOpen: '● Shop Open',
-    shopClosed: '● Shop Closed',
     pauseWaitlist: 'Pause Waitlist',
     resumeWaitlist: 'Resume Waitlist',
-    liveOccupancy: 'Live Occupancy',
-    chairsOccupied: 'chairs occupied',
-    seatsAvailable: 'chairs currently available for walk-ins',
     walkInCustomerName: 'Walk-In Customer Name',
     customerNamePlaceholder: 'Customer name',
     phoneOptionalLabel: 'Phone (Optional)',
@@ -79,10 +77,7 @@ const TRANSLATIONS = {
     addWalkInBtn: 'Add Walk-In',
     walkInWaitlist: 'Walk-In Waitlist',
     partiesWaiting: 'parties waiting',
-    addQueue: '+ Add to Queue',
-    seatNow: 'Seat Now',
     callIn: 'Call In',
-    complete: 'Complete',
     leaveLine: 'Leave Line',
     favorites: 'Favorites',
     allSalons: 'All Salons',
@@ -96,13 +91,18 @@ const TRANSLATIONS = {
     acceptingBadge: 'Accepting Customers',
     scanQrDesc: 'Scan at front desk to join the live salon waitlist',
     close: 'Close',
-    hiUser: 'Hi',
-    calledInAlert: "IT'S YOUR TURN! Please step into the salon now.",
-    firstInQueueAlert: 'YOU ARE #1 IN LINE! Please be ready—the stylist will call you shortly.',
-    nowConsulting: 'Now Serving',
-    yourActiveAppointment: 'Your Active Appointment',
-    queuePosition: 'Queue Position',
-    estimatedWait: 'Estimated Wait Time'
+    estimatedWait: 'Estimated Wait Time',
+    consentCheckbox:
+      'I agree to the Terms & Conditions and have read the Privacy & Consent Notice for managing my account and waitlist notifications.',
+    consentRequiredError:
+      'Please accept the Terms & Conditions and Privacy & Consent Notice before creating an account.',
+    viewTermsAndPrivacy: 'View Terms & Privacy Notice',
+    legalModalTitle: 'Terms & Conditions & Privacy Notice',
+    waitlistModalTitle: 'Before Joining the Waitlist',
+    waitlistModalBody:
+      'We will share your name, chair count, and queue status with {salonName} so they can manage the line and notify you when your chair is ready. Estimated wait times are approximate.',
+    agreeAndJoin: 'Agree & Join Line',
+    cancel: 'Cancel'
   },
   ta: {
     appName: 'SalonRoster',
@@ -130,13 +130,8 @@ const TRANSLATIONS = {
     goLive: 'லைவ் செய்',
     deskQr: 'QR & காட்சி',
     tvView: 'டிவி காத்திருப்பு அறை காட்சி',
-    shopOpen: '● கடை திறந்துள்ளது',
-    shopClosed: '● கடை மூடப்பட்டுள்ளது',
     pauseWaitlist: 'வரிசையை நிறுத்து',
     resumeWaitlist: 'வரிசையைத் தொடங்கு',
-    liveOccupancy: 'தற்போதைய இருக்கைகள்',
-    chairsOccupied: 'நாற்காலிகள் நிரம்பியுள்ளன',
-    seatsAvailable: 'நாற்காலிகள் காலியாக உள்ளன',
     walkInCustomerName: 'நேரடி வாடிக்கையாளர் பெயர்',
     customerNamePlaceholder: 'வாடிக்கையாளர் பெயர்',
     phoneOptionalLabel: 'தொலைபேசி (விருப்பம்)',
@@ -147,10 +142,7 @@ const TRANSLATIONS = {
     addWalkInBtn: 'நேரடி வாடிக்கையாளரைச் சேர்',
     walkInWaitlist: 'நேரடி காத்திருப்புப் பட்டியல்',
     partiesWaiting: 'குழுக்கள் காத்திருக்கின்றன',
-    addQueue: '+ வரிசையில் சேர்',
-    seatNow: 'இப்போது அமரச் செய்',
     callIn: 'உள்ளே அழைக்கவும்',
-    complete: 'முடிந்தது',
     leaveLine: 'வரிசையை விட்டு வெளியேறு',
     favorites: 'பிடித்தவை',
     allSalons: 'அனைத்து சலூன்களும்',
@@ -164,15 +156,104 @@ const TRANSLATIONS = {
     acceptingBadge: 'வாடிக்கையாளர்கள் ஏற்கப்படுகிறார்கள்',
     scanQrDesc: 'நேரடி வரிசையில் இணைய வரவேற்பறையில் ஸ்கேன் செய்யவும்',
     close: 'மூடு',
-    hiUser: 'வணக்கம்',
-    calledInAlert: 'உங்கள் முறை வந்துவிட்டது! தயவுசெய்து இப்போது உள்ளே செல்லவும்.',
-    firstInQueueAlert: 'நீங்கள் வரிசையில் #1 இடத்தில் உள்ளீர்கள்! தயாராக இருங்கள்—ஸ்டைலிஸ்ட் உங்களை விரைவில் அழைப்பார்.',
-    nowConsulting: 'சேவை நடைபெறுகிறது',
-    yourActiveAppointment: 'உங்கள் தற்போதைய முன்பதிவு',
-    queuePosition: 'வரிசையில் இடம்',
-    estimatedWait: 'மதிப்பிடப்பட்ட காத்திருப்பு நேரம்'
+    estimatedWait: 'மதிப்பிடப்பட்ட காத்திருப்பு நேரம்',
+    consentCheckbox:
+      'எனது கணக்கு மற்றும் வரிசை அறிவிப்புகளுக்காக விதிமுறைகள் மற்றும் நிபந்தனைகளுக்குச் சம்மதிக்கிறேன்; தனியுரிமை மற்றும் ஒப்புதல் அறிவிப்பைப் படித்துவிட்டேன்.',
+    consentRequiredError:
+      'கணக்கை உருவாக்குவதற்கு முன் விதிமுறைகள் மற்றும் தனியுரிமை அறிவிப்பை ஏற்கவும்.',
+    viewTermsAndPrivacy: 'விதிமுறைகள் & தனியுரிமை அறிவிப்பு',
+    legalModalTitle: 'விதிமுறைகள் & நிபந்தனைகள் மற்றும் தனியுரிமை அறிவிப்பு',
+    waitlistModalTitle: 'வரிசையில் இணைவதற்கு முன்',
+    waitlistModalBody:
+      'வரிசையை நிர்வகிக்கவும், உங்கள் இருக்கை தயாரானதும் உங்களுக்குத் தெரிவிக்கவும் உங்கள் பெயர், இருக்கைகள் எண்ணிக்கை மற்றும் வரிசை நிலை {salonName} சலூனுடன் பகிரப்படும். மதிப்பிடப்பட்ட காத்திருப்பு நேரம் தோராயமானது.',
+    agreeAndJoin: 'சம்மதித்து வரிசையில் இணையவும்',
+    cancel: 'ரத்து செய்'
   }
 };
+
+function LegalDocumentModal({ isOpen, onClose, lang, t }) {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl max-h-[85vh] overflow-y-auto space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <FileText className="w-5 h-5 text-blue-600" />
+            <h3 className="text-base font-bold text-slate-900">{t.legalModalTitle}</h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {lang === 'ta' ? (
+          <div className="space-y-3 text-xs text-slate-700 leading-relaxed">
+            <p className="font-bold text-slate-900">1. விதிமுறைகள் மற்றும் நிபந்தனைகள்</p>
+            <p>
+              SalonRoster நேரடி இருக்கை விவரங்கள், டிஜிட்டல் வரிசை மற்றும் முறை வரும் அறிவிப்புகளை வழங்குகிறது.
+              மதிப்பிடப்பட்ட காத்திருப்பு நேரங்கள் தோராயமானவை; நேரடி வருகை, சேவை நேரம், பணியாளர் இருப்பு அல்லது
+              திடீர் மூடல் காரணமாக மாறலாம்.
+            </p>
+            <p>
+              வாடிக்கையாளர்கள் சரியான விவரங்களை அளிக்கவும், அழைக்கப்படும்போது உரிய நேரத்தில் வரவும் வேண்டும்.
+              சலூன் உரிமையாளர்கள் இருக்கை மற்றும் வரிசை விவரங்களைத் துல்லியமாகப் பராமரிக்கவும், நேரடி
+              வாடிக்கையாளரின் தொலைபேசி எண்ணைச் சேர்க்கும் முன் அவர்களின் அனுமதியைப் பெறவும் வேண்டும்.
+            </p>
+            <p className="font-bold text-slate-900">2. தனியுரிமை மற்றும் ஒப்புதல் அறிவிப்பு</p>
+            <p>
+              உங்கள் பெயர், தொலைபேசி எண், கணக்கு வகை, பிடித்த சலூன்கள் மற்றும் வரிசை/இருக்கை விவரங்களை நேரடி
+              வரிசையை இயக்கவும் அறிவிப்புகள் அனுப்பவும் மட்டுமே பயன்படுத்துகிறோம். உங்கள் தனிப்பட்ட தகவல்களை
+              விற்பனை செய்ய மாட்டோம்.
+            </p>
+            <p>
+              எப்போது வேண்டுமானாலும் வரிசையிலிருந்து வெளியேறலாம்; தகவல்களைத் திருத்த, நீக்க அல்லது ஒப்புதலைத்
+              திரும்பப் பெற {SUPPORT_CONTACT} என்ற முகவரியில் தொடர்பு கொள்ளலாம். (பதிப்பு: {POLICY_VERSION})
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3 text-xs text-slate-700 leading-relaxed">
+            <p className="font-bold text-slate-900">1. Terms & Conditions</p>
+            <p>
+              SalonRoster provides live styling-chair visibility, digital waitlists, and turn notifications.
+              Estimated wait times and chair availability are live operational indicators and may change due
+              to walk-ins, service duration, staff availability, pauses, or unexpected closures.
+            </p>
+            <p>
+              Customers must provide accurate information and arrive promptly when called in. Salon owners must
+              keep chair and queue updates accurate and obtain a walk-in customer&apos;s awareness/consent
+              before entering their phone number.
+            </p>
+            <p className="font-bold text-slate-900">2. Privacy & Consent Notice</p>
+            <p>
+              We collect your name, phone number, role, favorite salons, and waitlist/chair records solely to
+              operate live waitlists, notify you when your chair is ready, and maintain service security. We do
+              not sell your personal data.
+            </p>
+            <p>
+              You may leave a queue at any time in the app or contact {SUPPORT_CONTACT} to request
+              correction, erasure, or withdrawal of consent. (Policy Version: {POLICY_VERSION})
+            </p>
+          </div>
+        )}
+
+        <div className="pt-2 border-t border-slate-100 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl cursor-pointer"
+          >
+            {t.close}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [lang, setLang] = useState(() => localStorage.getItem('salonroster_lang') || 'en');
@@ -257,7 +338,14 @@ export default function App() {
   }
 
   if (!session) {
-    return <AuthScreen onProfileCreated={(newProfile) => setProfile(newProfile)} t={t} LanguageSwitcher={LanguageSwitcher} />;
+    return (
+      <AuthScreen
+        onProfileCreated={(newProfile) => setProfile(newProfile)}
+        t={t}
+        lang={lang}
+        LanguageSwitcher={LanguageSwitcher}
+      />
+    );
   }
 
   return (
@@ -296,7 +384,7 @@ export default function App() {
         {profile?.role === 'owner' ? (
           <OwnerDashboard user={session.user} profile={profile} t={t} openTvView={openTvView} />
         ) : (
-          <CustomerDashboard user={session.user} profile={profile} t={t} />
+          <CustomerDashboard user={session.user} profile={profile} t={t} lang={lang} />
         )}
       </main>
     </div>
@@ -329,10 +417,14 @@ function TvDisplay({ salonId, t }) {
     if (queueData) setQueue(queueData);
   }
 
-  function handleCopyLink() {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (_) {
+      // Clipboard API may be restricted in some environments
+    }
   }
 
   function handleExit() {
@@ -432,7 +524,7 @@ function TvDisplay({ salonId, t }) {
                     </div>
                   </div>
                   <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-700 text-slate-300">
-                    {entry.seats_count || 1} {entry.seats_count === 1 ? 'Chair' : 'Chairs'}
+                    {entry.seats_count || 1} {entry.seats_count === 1 ? t.chairSingular : t.chairPlural}
                   </span>
                 </div>
               ))}
@@ -450,13 +542,15 @@ function TvDisplay({ salonId, t }) {
 }
 
 /* ---------------- AUTH SCREEN ---------------- */
-function AuthScreen({ onProfileCreated, t, LanguageSwitcher }) {
+function AuthScreen({ onProfileCreated, t, lang, LanguageSwitcher }) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState('customer');
   const [ownerPasscode, setOwnerPasscode] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [showLegalModal, setShowLegalModal] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
@@ -481,6 +575,10 @@ function AuthScreen({ onProfileCreated, t, LanguageSwitcher }) {
     }
 
     if (isSignUp) {
+      if (!acceptedTerms) {
+        return setError(t.consentRequiredError);
+      }
+
       if (role === 'owner') {
         const { data: isValid, error: rpcError } = await supabase.rpc('verify_owner_passcode', {
           input_passcode: ownerPasscode
@@ -491,10 +589,19 @@ function AuthScreen({ onProfileCreated, t, LanguageSwitcher }) {
         }
       }
 
+      const consentTimestamp = new Date().toISOString();
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: syntheticEmail,
         password,
-        options: { data: { full_name: fullName, role, phone: cleanPhone } }
+        options: {
+          data: {
+            full_name: fullName,
+            role,
+            phone: cleanPhone,
+            terms_accepted_at: consentTimestamp,
+            policy_version: POLICY_VERSION
+          }
+        }
       });
       if (signUpError) return setError(signUpError.message);
 
@@ -632,6 +739,27 @@ function AuthScreen({ onProfileCreated, t, LanguageSwitcher }) {
             </div>
           </div>
 
+          {isSignUp && (
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+                />
+                <span className="text-xs text-slate-700 leading-relaxed">{t.consentCheckbox}</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowLegalModal(true)}
+                className="text-xs font-semibold text-blue-600 hover:underline pl-6 cursor-pointer"
+              >
+                {t.viewTermsAndPrivacy}
+              </button>
+            </div>
+          )}
+
           <button
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
@@ -640,13 +768,38 @@ function AuthScreen({ onProfileCreated, t, LanguageSwitcher }) {
           </button>
         </form>
 
-        <p className="text-center text-sm text-slate-500 mt-6">
+        <div className="mt-4 text-center">
+          <button
+            type="button"
+            onClick={() => setShowLegalModal(true)}
+            className="text-xs text-slate-500 hover:text-slate-700 underline cursor-pointer"
+          >
+            {t.viewTermsAndPrivacy}
+          </button>
+        </div>
+
+        <p className="text-center text-sm text-slate-500 mt-4">
           {isSignUp ? t.alreadyHaveAccount : t.dontHaveAccount}{' '}
-          <button onClick={() => setIsSignUp(!isSignUp)} className="text-blue-600 font-semibold hover:underline cursor-pointer">
+          <button
+            type="button"
+            onClick={() => {
+              setIsSignUp(!isSignUp);
+              setError('');
+              setAcceptedTerms(false);
+            }}
+            className="text-blue-600 font-semibold hover:underline cursor-pointer"
+          >
             {isSignUp ? t.signInBtn : t.signUpBtn}
           </button>
         </p>
       </div>
+
+      <LegalDocumentModal
+        isOpen={showLegalModal}
+        onClose={() => setShowLegalModal(false)}
+        lang={lang}
+        t={t}
+      />
     </div>
   );
 }
@@ -948,7 +1101,6 @@ function OwnerDashboard({ user, profile, t, openTvView }) {
     );
   }
 
-  const availableSeats = Math.max(0, salon.total_seats - salon.occupied_seats);
   const totalWaitingSeats = queue.reduce((sum, item) => sum + (item.seats_count || 1), 0);
   const directCheckInUrl = `${window.location.origin}/?salon=${salon.id}`;
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(directCheckInUrl)}`;
@@ -1181,7 +1333,7 @@ function OwnerDashboard({ user, profile, t, openTvView }) {
             <label className="block text-xs font-semibold text-slate-600 mb-1">{t.chairsLabel}</label>
             <select
               value={walkInSeats}
-              onChange={e => setWalkInSeats(parseInt(e.target.value))}
+              onChange={e => setWalkInSeats(parseInt(e.target.value, 10))}
               className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm"
             >
               {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} {n === 1 ? t.chairSingular : t.chairPlural}</option>)}
@@ -1268,7 +1420,6 @@ function OwnerDashboard({ user, profile, t, openTvView }) {
                         <span className="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
                           In Consult
                         </span>
-                        {/* Smaller, Softer Green Tick for Complete */}
                         <button
                           onClick={() => updateQueueStatus(entry.id, 'seated')}
                           title="Complete service"
@@ -1276,7 +1427,6 @@ function OwnerDashboard({ user, profile, t, openTvView }) {
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
-                        {/* Smaller, Softer Red Cross for No-Show: Reverts status back to 'waiting' */}
                         <button
                           onClick={() => updateQueueStatus(entry.id, 'waiting')}
                           title="No show: Revert back to waiting queue"
@@ -1287,7 +1437,6 @@ function OwnerDashboard({ user, profile, t, openTvView }) {
                       </div>
                     )}
 
-                    {/* Original cancel icon to remove from queue entirely */}
                     <button
                       onClick={() => updateQueueStatus(entry.id, 'cancelled')}
                       title="Remove from queue"
@@ -1337,13 +1486,16 @@ function OwnerDashboard({ user, profile, t, openTvView }) {
 }
 
 /* ---------------- CUSTOMER DASHBOARD ---------------- */
-function CustomerDashboard({ user, profile, t }) {
+function CustomerDashboard({ user, profile, t, lang }) {
   const [salons, setSalons] = useState([]);
   const [waitlists, setWaitlists] = useState([]);
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [filterTab, setFilterTab] = useState('all');
   const [seatedAlertSalon, setSeatedAlertSalon] = useState(null);
   const [selectedSeatsBySalon, setSelectedSeatsBySalon] = useState({});
+  const [pendingConsentSalon, setPendingConsentSalon] = useState(null);
+  const [joiningSalonId, setJoiningSalonId] = useState(null);
+  const [showLegalModal, setShowLegalModal] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedArea, setSelectedArea] = useState('all');
@@ -1372,7 +1524,8 @@ function CustomerDashboard({ user, profile, t }) {
         }
         fetchData();
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'waitlist' }, () => fetchData())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'waitlist' }, () => fetchData())
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'waitlist' }, () => fetchData())
       .subscribe();
 
     return () => {
@@ -1447,9 +1600,16 @@ function CustomerDashboard({ user, profile, t }) {
     });
   }
 
-  async function joinWaitlist(salonId) {
+  function promptJoinWaitlist(salon) {
     setSeatedAlertSalon(null);
-    const seatsCount = selectedSeatsBySalon[salonId] || 1;
+    setPendingConsentSalon(salon);
+  }
+
+  async function confirmAndJoinWaitlist(salon) {
+    if (!salon) return;
+    setJoiningSalonId(salon.id);
+    const seatsCount = selectedSeatsBySalon[salon.id] || 1;
+    const consentTimestamp = new Date().toISOString();
 
     await supabase.from('profiles').upsert([
       {
@@ -1461,13 +1621,18 @@ function CustomerDashboard({ user, profile, t }) {
 
     const { error } = await supabase.from('waitlist').insert([
       {
-        salon_id: salonId,
+        salon_id: salon.id,
         customer_id: user.id,
         customer_name: profile?.full_name || 'Walk-in Guest',
         seats_count: seatsCount,
-        status: 'waiting'
+        status: 'waiting',
+        consent_accepted_at: consentTimestamp,
+        policy_version: POLICY_VERSION
       }
     ]);
+
+    setJoiningSalonId(null);
+    setPendingConsentSalon(null);
 
     if (error) {
       alert('Could not join waitlist: ' + error.message);
@@ -1529,7 +1694,7 @@ function CustomerDashboard({ user, profile, t }) {
             <BellRing className="w-8 h-8 shrink-0 text-emerald-100" />
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-100">Chair Ready</span>
-              <h3 className="text-xl font-bold mt-1">It's Your Turn at {seatedAlertSalon}!</h3>
+              <h3 className="text-xl font-bold mt-1">It&apos;s Your Turn at {seatedAlertSalon}!</h3>
               <p className="text-sm text-emerald-50 mt-0.5">The stylist has called you in. Please step inside now.</p>
             </div>
           </div>
@@ -1580,7 +1745,7 @@ function CustomerDashboard({ user, profile, t }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-blue-600">Live Availability</span>
-            <h2 className="text-2xl font-bold mt-1">Today's Salon Occupancy</h2>
+            <h2 className="text-2xl font-bold mt-1">Today&apos;s Salon Occupancy</h2>
             <p className="text-sm text-slate-500 mt-0.5">Good day, {profile?.full_name || 'Guest'} • Pin your favorite salons</p>
           </div>
 
@@ -1651,7 +1816,7 @@ function CustomerDashboard({ user, profile, t }) {
           displayedSalons.map((salon) => {
             const available = Math.max(0, salon.total_seats - salon.occupied_seats);
             const salonQueue = waitlists.filter((w) => w.salon_id === salon.id);
-            
+
             const inConsultCount = salonQueue.filter(w => w.status === 'in-consult').reduce((sum, w) => sum + (w.seats_count || 1), 0);
             const waitingCount = salonQueue.filter(w => w.status === 'waiting').reduce((sum, w) => sum + (w.seats_count || 1), 0);
             const inConsultParties = salonQueue.filter(w => w.status === 'in-consult').length;
@@ -1737,7 +1902,7 @@ function CustomerDashboard({ user, profile, t }) {
                           <Minus className="w-3.5 h-3.5" />
                         </button>
                         <span className="text-xs font-bold text-slate-800 px-1.5 min-w-[3.2rem] text-center">
-                          {selectedSeats} chairs
+                          {selectedSeats} {selectedSeats === 1 ? t.chairSingular.toLowerCase() : t.chairPlural.toLowerCase()}
                         </span>
                         <button
                           type="button"
@@ -1751,8 +1916,8 @@ function CustomerDashboard({ user, profile, t }) {
                     )}
 
                     <button
-                      onClick={() => joinWaitlist(salon.id)}
-                      disabled={Boolean(myActiveEntry) || isPaused}
+                      onClick={() => promptJoinWaitlist(salon)}
+                      disabled={Boolean(myActiveEntry) || isPaused || joiningSalonId === salon.id}
                       className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                         isAlreadyHere
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -1770,6 +1935,82 @@ function CustomerDashboard({ user, profile, t }) {
           })
         )}
       </div>
+
+      <footer className="pt-2 pb-4 text-center text-xs text-slate-500 flex items-center justify-center gap-3 flex-wrap">
+        <button
+          type="button"
+          onClick={() => setShowLegalModal(true)}
+          className="hover:text-slate-800 underline cursor-pointer"
+        >
+          {t.viewTermsAndPrivacy}
+        </button>
+        <span>•</span>
+        <span>{SUPPORT_CONTACT}</span>
+      </footer>
+
+      {pendingConsentSalon && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="bg-blue-50 text-blue-600 p-2 rounded-xl">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900">{t.waitlistModalTitle}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingConsentSalon(null)}
+                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-sm text-slate-600 leading-relaxed">
+              {t.waitlistModalBody.replace('{salonName}', pendingConsentSalon.name)}
+            </p>
+
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between">
+              <span>
+                {t.chairsLabel}: <strong>{selectedSeatsBySalon[pendingConsentSalon.id] || 1}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowLegalModal(true)}
+                className="text-blue-600 font-semibold hover:underline cursor-pointer"
+              >
+                {t.viewTermsAndPrivacy}
+              </button>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingConsentSalon(null)}
+                className="flex-1 py-2.5 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={joiningSalonId === pendingConsentSalon.id}
+                onClick={() => confirmAndJoinWaitlist(pendingConsentSalon)}
+                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                {t.agreeAndJoin}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <LegalDocumentModal
+        isOpen={showLegalModal}
+        onClose={() => setShowLegalModal(false)}
+        lang={lang}
+        t={t}
+      />
     </div>
   );
 }
